@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: resolvex
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DOTNET_RUNNING_IN_CONTAINER
+        value: "true"
+      - key: Database__AutoMigrate
+        value: "true"
+      - key: Storage__RootPath
+        value: /app/storage
+      - key: ConnectionStrings__Default
+        sync: false
+      - key: Jwt__Issuer
+        value: ITHelpDesk.API
+      - key: Jwt__Audience
+        value: ITHelpDesk.Client
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__ExpiryMinutes
+        value: "30"
+      - key: Seed__SuperAdmin__Email
+        sync: false
+      - key: Seed__SuperAdmin__Password
+        sync: false
+      - key: Ai__ApiKey
+        sync: false

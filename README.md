@@ -79,6 +79,21 @@ erDiagram
 3. Open `http://localhost:4200` in your browser.
 4. **Never run `docker compose down -v`** if you want to keep MySQL data and uploaded attachments (`mysql_data` and `ticket_storage` volumes).
 
+## Deploy to Render
+
+The project includes a combined Docker deployment for Render at `Dockerfile.render`.
+
+1. Push the project to GitHub.
+2. In Render, create a **Blueprint** and select this repository. Render will use `render.yaml`.
+3. Provide an external MySQL 8.4 connection string for `ConnectionStrings__Default`, for example:
+   ```text
+   Server=HOST;Port=3306;Database=ITHelpDeskDB;Uid=USER;Pwd=PASSWORD;
+   ```
+4. Set `Seed__SuperAdmin__Email` and `Seed__SuperAdmin__Password`, and optionally `Ai__ApiKey`.
+5. Deploy. Render will build Angular, publish the API, run migrations, and serve the complete application from the single web service.
+
+Render disk storage is ephemeral unless a persistent disk is configured. Add a Render disk mounted at `/app/storage` for ticket attachments in production.
+
 ## Local Development Setup (Without Docker for App)
 
 1. Start MySQL 8.4:

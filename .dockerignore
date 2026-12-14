@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+**/logs/
+**/storage/
+frontend/node_modules/
+frontend/dist/
+.git/
+.vs/
+.env

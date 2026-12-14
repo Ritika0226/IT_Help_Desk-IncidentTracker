@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "ResolveX API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5142" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Employee",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Doe\",\n  \"email\": \"jane.doe@company.com\",\n  \"password\": \"StrongPass!2026\",\n  \"employeeId\": \"EMP-2001\",\n  \"departmentId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Confirm Email",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": "{{baseUrl}}/api/auth/confirm-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.doe@company.com\",\n  \"token\": \"PASTE_TOKEN_FROM_LOG\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@company.com\",\n  \"password\": \"SuperAdmin!Pass123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Create Ticket",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": "{{baseUrl}}/api/tickets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"VPN disconnecting frequently\",\n  \"description\": \"Corporate VPN drops every 10 minutes on Windows 11.\",\n  \"priority\": 2,\n  \"categoryId\": 3,\n  \"subCategoryId\": null,\n  \"departmentId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "List Tickets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tickets?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": "{{baseUrl}}/api/tickets/1/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Investigating DNS logs now.\",\n  \"isInternal\": false\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI & Knowledge Base",
+      "item": [
+        {
+          "name": "Classify Ticket Description",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": "{{baseUrl}}/api/ai/classify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"VPN error 809\",\n  \"description\": \"Cannot connect to corporate VPN from home wifi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Suggest KB Articles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/kb/suggest?text=vpn%20disconnect"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Audit",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard/admin" }
+        },
+        {
+          "name": "Export Excel",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/export/excel" }
+        },
+        {
+          "name": "Export PDF",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/export/pdf" }
+        },
+        {
+          "name": "Audit Logs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/audit-logs?page=1&pageSize=25" }
+        }
+      ]
+    }
+  ]
+}

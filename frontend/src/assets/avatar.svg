@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="User avatar">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b73ff"/>
+      <stop offset="1" stop-color="#6957d8"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#dce9f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="24" fill="url(#bg)"/>
+  <circle cx="48" cy="38" r="18" fill="#f2c9a8"/>
+  <path d="M29 38c1-16 9-24 21-24 14 0 21 10 20 25-5-5-10-10-17-13-6 8-15 12-24 12Z" fill="#29354a"/>
+  <path d="M18 96c2-24 12-36 30-36s28 12 30 36Z" fill="url(#shirt)"/>
+  <path d="M38 63l10 10 10-10 7 33H31Z" fill="#0b73ff"/>
+  <circle cx="42" cy="40" r="1.5" fill="#26354a"/>
+  <circle cx="55" cy="40" r="1.5" fill="#26354a"/>
+  <path d="M43 48c3 2 7 2 10 0" fill="none" stroke="#b26f57" stroke-width="2" stroke-linecap="round"/>
+</svg>

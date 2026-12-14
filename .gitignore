@@ -1,0 +1,51 @@
+# .NET / Visual Studio / VS Code
+bin/
+obj/
+out/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+coverage/
+
+# User secrets & environment files
+.env
+.env.*
+!.env.example
+*.env
+appsettings.*.json
+secrets.json
+**/secrets.json
+*.pfx
+*.p12
+*.key
+*.pem
+*.crt
+*.cer
+*.jks
+*.keystore
+*.credentials
+credentials.json
+service-account*.json
+google-credentials*.json
+azure*.json
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+*.bak
+
+# Logs & local file storage
+logs/
+storage/
+*.log
+
+# Node / Angular (for Day 3-4)
+node_modules/
+dist/
+.angular/

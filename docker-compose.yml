@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: ithelpdesk-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ITHelpDeskDB
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - ithelpdesk-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ithelpdesk-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=db;Port=3306;Database=ITHelpDeskDB;Uid=root;Pwd=${DB_PASSWORD};"
+      Jwt__Issuer: "ITHelpDesk.API"
+      Jwt__Audience: "ITHelpDesk.Client"
+      Jwt__Key: ${JWT_KEY}
+      Jwt__ExpiryMinutes: 30
+      Cors__AllowedOrigins__0: "http://localhost:4200"
+      Auth__FrontendBaseUrl: "http://localhost:4200"
+      Seed__SuperAdmin__Email: ${SEED_SUPERADMIN_EMAIL}
+      Seed__SuperAdmin__Password: ${SEED_SUPERADMIN_PASSWORD}
+      Database__AutoMigrate: "true"
+      Storage__RootPath: "/app/storage"
+      Ai__ApiKey: ${GROQ_API_KEY:-}
+    volumes:
+      - ticket_storage:/app/storage
+    networks:
+      - ithelpdesk-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ithelpdesk-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - ithelpdesk-net
+
+networks:
+  ithelpdesk-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  ticket_storage:

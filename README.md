@@ -125,7 +125,7 @@ From the repository root in PowerShell, inspect the changes, stage only the depl
 
 ```powershell
 git status
-git add .dockerignore docker-compose.yml Dockerfile.render render.yaml README.md ITHelpDesk.API/Program.cs ITHelpDesk.Infrastructure/DependencyInjection.cs frontend/Dockerfile frontend/package.json frontend/scripts/build.mjs frontend/src/app/core/config/api-config.ts frontend/src/app/core/interceptors/jwt.interceptor.ts frontend/src/app/core/services/signalr.service.ts frontend/vercel.json
+git add .dockerignore docker-compose.yml Dockerfile.render render.yaml README.md backend/ITHelpDesk.API/Program.cs backend/ITHelpDesk.Infrastructure/DependencyInjection.cs frontend/Dockerfile frontend/package.json frontend/scripts/build.mjs frontend/src/app/core/config/api-config.ts frontend/src/app/core/interceptors/jwt.interceptor.ts frontend/src/app/core/services/signalr.service.ts frontend/vercel.json
 git commit -m "Prepare Render and Vercel deployment"
 git push origin main
 ```
@@ -184,11 +184,11 @@ Use the Docker Compose steps above to run the API, frontend, and local MySQL tog
    ```
 2. To run the API directly (instead of the API container), set `ConnectionStrings:Default` in user-secrets to a local MySQL connection string, then set `Jwt:Key` and `Seed:SuperAdmin:Password`. For example:
    ```powershell
-   dotnet user-secrets --project .\ITHelpDesk.API set "ConnectionStrings:Default" "Server=localhost;Port=3306;Database=ITHelpDeskDB;Uid=root;Pwd=<local-db-password>;SslMode=None;"
-   dotnet user-secrets --project .\ITHelpDesk.API set "Jwt:Key" "<random-secret-at-least-32-characters>"
-   dotnet user-secrets --project .\ITHelpDesk.API set "Seed:SuperAdmin:Password" "<strong-admin-password>"
-   dotnet user-secrets --project .\ITHelpDesk.API set "Database:AutoMigrate" "true"
-   dotnet run --project .\ITHelpDesk.API\ITHelpDesk.API.csproj --launch-profile http
+   dotnet user-secrets --project .\backend\ITHelpDesk.API set "ConnectionStrings:Default" "Server=localhost;Port=3306;Database=ITHelpDeskDB;Uid=root;Pwd=<local-db-password>;SslMode=None;"
+   dotnet user-secrets --project .\backend\ITHelpDesk.API set "Jwt:Key" "<random-secret-at-least-32-characters>"
+   dotnet user-secrets --project .\backend\ITHelpDesk.API set "Seed:SuperAdmin:Password" "<strong-admin-password>"
+   dotnet user-secrets --project .\backend\ITHelpDesk.API set "Database:AutoMigrate" "true"
+   dotnet run --project .\backend\ITHelpDesk.API\ITHelpDesk.API.csproj --launch-profile http
    ```
    In another terminal, run Angular:
    ```powershell

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -176,6 +177,14 @@ public class ApiIntegrationTests : IClassFixture<ApiIntegrationTests.CustomWebAp
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseEnvironment("Testing");
+            builder.UseSetting("ConnectionStrings:Default", "Server=localhost;Database=TestDb;");
+            builder.UseSetting("Jwt:Key", "IntegrationTestSigningKey_AtLeast32CharsLong!");
+            builder.UseSetting("Jwt:Issuer", "ITHelpDesk.API");
+            builder.UseSetting("Jwt:Audience", "ITHelpDesk.Client");
+            builder.UseSetting("Seed:SuperAdmin:Email", "superadmin@company.com");
+            builder.UseSetting("Seed:SuperAdmin:Password", "SuperAdmin!Pass2026");
+            builder.UseSetting("Database:AutoMigrate", "false");
             builder.ConfigureAppConfiguration((_, config) =>
             {
                 config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -192,10 +201,13 @@ public class ApiIntegrationTests : IClassFixture<ApiIntegrationTests.CustomWebAp
 
             builder.ConfigureServices(services =>
             {
-                var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-                if (descriptor is not null)
+                var descriptorsToRemove = services
+                    .Where(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>) ||
+                                d.ServiceType == typeof(IDbContextOptionsConfiguration<AppDbContext>))
+                    .ToList();
+                foreach (var d in descriptorsToRemove)
                 {
-                    services.Remove(descriptor);
+                    services.Remove(d);
                 }
 
                 _connection = new SqliteConnection("DataSource=:memory:");

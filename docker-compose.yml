@@ -8,6 +8,8 @@ services:
       MYSQL_DATABASE: ITHelpDeskDB
     volumes:
       - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
     networks:
       - ithelpdesk-net
     healthcheck:
@@ -40,10 +42,13 @@ services:
       Database__AutoMigrate: "true"
       Storage__RootPath: "/app/storage"
       Ai__ApiKey: ${GROQ_API_KEY:-}
+      PORT: "8080"
     volumes:
       - ticket_storage:/app/storage
     networks:
       - ithelpdesk-net
+    ports:
+      - "5142:8080"
 
   frontend:
     build:

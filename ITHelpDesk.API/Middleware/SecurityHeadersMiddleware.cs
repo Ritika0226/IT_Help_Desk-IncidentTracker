@@ -18,12 +18,13 @@ public sealed class SecurityHeadersMiddleware
         headers["X-Frame-Options"] = "DENY";
         headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
 
-        var isSwaggerInDev = env.IsDevelopment() &&
-                             context.Request.Path.StartsWithSegments("/swagger", StringComparison.OrdinalIgnoreCase);
+        var isApiOrHub = context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase) ||
+                         context.Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase) ||
+                         context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase);
 
-        headers["Content-Security-Policy"] = isSwaggerInDev
-            ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none';"
-            : "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';";
+        headers["Content-Security-Policy"] = isApiOrHub
+            ? "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';"
+            : "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none';";
 
         await next(context);
     }

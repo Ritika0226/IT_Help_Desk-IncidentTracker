@@ -25,6 +25,17 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var renderPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(renderPort))
+{
+    if (!int.TryParse(renderPort, out var port) || port is < 1 or > 65535)
+    {
+        throw new InvalidOperationException("The PORT environment variable must be a valid TCP port.");
+    }
+
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration)
     .Enrich.FromLogContext()
@@ -173,8 +184,15 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:4200"];
+var corsSection = builder.Configuration.GetSection("Cors:AllowedOrigins");
+var allowedOrigins = corsSection.Value is { } configuredOrigins
+    ? configuredOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    : corsSection.Get<string[]>() ?? [];
+
+if (allowedOrigins.Length == 0)
+{
+    throw new InvalidOperationException("Configure at least one origin in Cors:AllowedOrigins.");
+}
 
 builder.Services.AddCors(options =>
 {
@@ -236,7 +254,10 @@ if (!string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAIN
 }
 
 app.UseCors("FrontendPolicy");
-app.UseRateLimiter();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseRateLimiter();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseDefaultFiles();
@@ -244,6 +265,20 @@ app.UseStaticFiles();
 
 app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
+app.MapGet("/health", async (AppDbContext db, CancellationToken ct) =>
+{
+    var canConnect = await db.Database.CanConnectAsync(ct);
+    var payload = new
+    {
+        status = canConnect ? "Healthy" : "Unhealthy",
+        database = canConnect ? "Connected" : "Disconnected",
+        utc = DateTime.UtcNow
+    };
+
+    return canConnect
+        ? Results.Ok(payload)
+        : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
 app.MapFallbackToFile("index.html");
 
 if (!EF.IsDesignTime)
@@ -263,7 +298,7 @@ static async Task InitializeDatabaseAsync(WebApplication app)
         {
             try
             {
-                using var scope = app.Services.CreateScope();
+                await using var scope = app.Services.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 if (db.Database.IsRelational())
                 {
@@ -274,14 +309,8 @@ static async Task InitializeDatabaseAsync(WebApplication app)
                         await MarkInitialMigrationAppliedAsync(db, initialMigrationId);
                     }
 
-                    if ((await db.Database.GetPendingMigrationsAsync()).Any())
-                    {
-                        await db.Database.MigrateAsync();
-                    }
-                    else
-                    {
-                        await db.Database.EnsureCreatedAsync();
-                    }
+                    await db.Database.MigrateAsync();
+                    app.Logger.LogInformation("Database migrations applied successfully.");
                 }
                 else
                 {
@@ -290,9 +319,20 @@ static async Task InitializeDatabaseAsync(WebApplication app)
 
                 break;
             }
-            catch (Exception ex) when (attempt < maxRetries)
+            catch (Exception ex)
             {
-                app.Logger.LogWarning(ex, "Database initialization attempt {Attempt}/{MaxRetries} failed; retrying in 3s...", attempt, maxRetries);
+                if (attempt == maxRetries)
+                {
+                    app.Logger.LogCritical(ex,
+                        "Database initialization failed after {MaxRetries} attempts. Check ConnectionStrings:Default, database availability, and network access.",
+                        maxRetries);
+                    throw;
+                }
+
+                app.Logger.LogWarning(ex,
+                    "Database migration attempt {Attempt}/{MaxRetries} failed; retrying in 3 seconds.",
+                    attempt,
+                    maxRetries);
                 await Task.Delay(TimeSpan.FromSeconds(3));
             }
         }

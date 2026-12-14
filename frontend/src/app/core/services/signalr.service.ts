@@ -3,6 +3,7 @@ import * as signalR from '@microsoft/signalr';
 import { AppNotification } from '../models/models';
 import { AuthService } from './auth.service';
 import { NotificationApiService } from './api.services';
+import { apiUrl } from '../config/api-config';
 
 @Injectable({ providedIn: 'root' })
 export class SignalRService {
@@ -23,7 +24,7 @@ export class SignalRService {
     this.refreshFromApi();
 
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl('/hubs/notifications', {
+      .withUrl(apiUrl('/hubs/notifications'), {
         accessTokenFactory: () => this.auth.getToken() ?? ''
       })
       .withAutomaticReconnect()

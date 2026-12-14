@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: resolvex
+    name: resolvex-api
     runtime: docker
+    plan: free
     dockerfilePath: ./Dockerfile.render
     dockerContext: .
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
@@ -16,17 +17,15 @@ services:
         value: /app/storage
       - key: ConnectionStrings__Default
         sync: false
-      - key: Jwt__Issuer
-        value: ITHelpDesk.API
-      - key: Jwt__Audience
-        value: ITHelpDesk.Client
       - key: Jwt__Key
-        generateValue: true
-      - key: Jwt__ExpiryMinutes
-        value: "30"
+        sync: false
+      - key: Cors__AllowedOrigins
+        sync: false
+      - key: Auth__FrontendBaseUrl
+        sync: false
+      - key: Ai__ApiKey
+        sync: false
       - key: Seed__SuperAdmin__Email
         sync: false
       - key: Seed__SuperAdmin__Password
-        sync: false
-      - key: Ai__ApiKey
         sync: false

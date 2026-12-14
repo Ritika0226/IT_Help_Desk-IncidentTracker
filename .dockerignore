@@ -4,6 +4,15 @@
 **/storage/
 frontend/node_modules/
 frontend/dist/
+**/node_modules/
+**/dist/
+**/.angular/
 .git/
 .vs/
 .env
+.env.*
+*.env
+**/appsettings.Development.json
+**/appsettings.*.Local.json
+secrets.json
+**/secrets.json
